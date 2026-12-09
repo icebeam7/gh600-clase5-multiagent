@@ -1,0 +1,81 @@
+name: Multiagent fan-out fan-in
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gh600-t42-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm install -g @github/copilot
+      - run: python demo.py --out runs/analysis specialist analista
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          COPILOT_MODEL: ${{ vars.COPILOT_MODEL }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: analysis
+          path: runs/analysis/
+          retention-days: 7
+  risk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm install -g @github/copilot
+      - run: python demo.py --out runs/risk specialist riesgos
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          COPILOT_MODEL: ${{ vars.COPILOT_MODEL }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: risk
+          path: runs/risk/
+          retention-days: 7
+  merge_plan:
+    needs: [analysis, risk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm install -g @github/copilot
+      - uses: actions/download-artifact@v4
+        with:
+          name: analysis
+          path: inputs/analysis
+      - uses: actions/download-artifact@v4
+        with:
+          name: risk
+          path: inputs/risk
+      - run: python demo.py --out runs/integrated integrate inputs/analysis/analista.json inputs/risk/riesgos.json
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          COPILOT_MODEL: ${{ vars.COPILOT_MODEL }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated
+          path: runs/integrated/
+          retention-days: 7
