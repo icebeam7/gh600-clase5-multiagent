@@ -47,7 +47,7 @@ gh repo create gh600-clase5 --private --source=. --remote=origin --push
 
 ## Laboratorios
 | Guía | Ejecución principal |
-|---|---|---|
+|---|---|
 | [Lab 1](labs/01-delegacion.md) | `python demo.py team` |
 | [Lab 2](labs/02-workflows.md) | Actions > Multiagent fan-out fan-in |
 | [Lab 3](labs/03-conflictos.md) | `python demo.py conflict` |
