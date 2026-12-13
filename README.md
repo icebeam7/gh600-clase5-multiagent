@@ -34,7 +34,7 @@ git init -b main
 git add .
 git commit -m "GH600 clase 5"
 gh auth login
-gh repo create gh600-clase5 --private --source=. --remote=origin --push
+gh repo create gh600-clase5 --public --source=. --remote=origin --push
 ```
 
 2. Tal como lo has hecho en sesiones anteriores, crea `COPILOT_GITHUB_TOKEN` y asígnale un PAT fine-grained que tenga el permiso de cuenta Copilot Requests. 
